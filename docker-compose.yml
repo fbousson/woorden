@@ -1,0 +1,11 @@
+# Eigen hosting: nginx deelt docs/ uit op http://127.0.0.1:8097 (dezelfde map als GitHub Pages).
+# Wijzigingen in docs/ zijn meteen zichtbaar, opnieuw bouwen is niet nodig.
+services:
+  woorden:
+    image: nginx:1.27-alpine
+    container_name: woorden
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8097:80"
+    volumes:
+      - ./docs:/usr/share/nginx/html:ro
