@@ -18,11 +18,9 @@ stem = PiperVoice.load(ROOT + "/tools/stemmen/nl_BE-nathalie-medium.onnx")
 
 # Klinkers en plofklanken eindigen op een punt; lange medeklinkers net niet, anders zegt ze "muh" i.p.v. "mmm".
 KLANKEN = {
-    "a": "ˈɑ.", "e": "ˈɛ.", "i": "ˈɪ.", "o": "ˈɔ.", "u": "ˈɵ.", "aa": "ˈaː.", "ee": "ˈeː.", "oo": "ˈoː.", "uu": "ˈyː.",
-    "oe": "ˈuː.", "ie": "ˈiː.", "eu": "ˈøː.", "ui": "ˈœy.", "ij": "ˈɛɪ.", "ei": "ˈɛɪ.", "au": "ˈʌʊ.", "aai": "ˈaːj.",
-    "eeuw": "ˈeːʊ.", "ə": "ə.", "b": "bˈə.", "d": "dˈə.", "h": "hˈə.", "j": "jˈə.", "k": "kˈə.", "p": "pˈə.",
-    "t": "tˈə.", "w": "ʋˈə.", "f": "ffff", "g": "ɣɣɣɣ", "l": "llll", "m": "mmmm", "n": "nnnn", "r": "rrrr",
-    "s": "ssss", "v": "vvvv", "z": "zzzz", "sch": "sssxxx", "ng": "ŋŋŋŋ",
+    "a": "ˈɑ.", "e": "ˈɛ.", "i": "ˈɪ.", "o": "ˈɔ.", "u": "ˈɵ.", "b": "bˈə.", "d": "dˈə.", "h": "hˈə.", "j": "jˈə.",
+    "k": "kˈə.", "p": "pˈə.", "t": "tˈə.", "w": "ʋˈə.", "f": "ffff", "g": "ɣɣɣɣ", "l": "llll", "m": "mmmm",
+    "n": "nnnn", "r": "rrrr", "s": "ssss", "v": "vvvv", "z": "zzzz",
 }
 js = "const {GROEPEN,KLANKEN,ZINNEN}=require(process.argv[1]);console.log(JSON.stringify([GROEPEN.flatMap(g=>g.woorden.map(w=>w.woord)),KLANKEN,ZINNEN]))"
 woorden, klanken, zinnen = json.loads(subprocess.check_output(["node", "-e", js, ROOT + "/docs/words.js"]))
@@ -51,7 +49,7 @@ def schoon(a):
 
 
 taken = {"w-" + w: tekst(w + ".", 1.25) for w in woorden}
-taken.update({"k-" + ("stomme-e" if k == "ə" else k): klank(KLANKEN[k]) for k in klanken})
+taken.update({"k-" + k: klank(KLANKEN[k]) for k in klanken})
 taken.update({"z-" + k: tekst(z, 1.1) for k, z in zinnen.items()})
 os.makedirs(DOEL, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:

@@ -1,6 +1,6 @@
 # Mijn eerste woordjes lezen
 
-Leesspel voor kinderen die leren lezen: 97 woordjes met prentjes, voorgelezen in het Nederlands.
+Leesspel voor kinderen die leren lezen: 25 woordjes van drie letters met prentjes, voorgelezen in het Nederlands.
 Tik op een letter om de klank te horen, zoek het juiste prentje, maak zelf het woord en verdien stickers.
 
 Het spel bestaat uit gewone bestanden in `docs/`. Er is geen server of database nodig. Sterren en stickers
@@ -15,7 +15,8 @@ map `/docs`, en klik *Save*. Het spel staat dan op `https://<gebruiker>.github.i
 
 ## Woorden toevoegen
 
-1. Voeg het woord toe in `docs/words.js`.
+1. Voeg het woord toe in `docs/words.js`. Elke letter staat apart, dus kies woorden die klinken zoals je ze schrijft
+   (wel *kat*, niet *maan* of *schaap*).
 2. Maak de geluiden opnieuw: `tools/.venv/bin/python tools/make-nathalie.py` (vraagt ook `node` en `ffmpeg`).
 3. Verhoog de `?v=`-nummers in `docs/index.html` en `docs/app.js`, zodat browsers de nieuwe versie ophalen.
 
