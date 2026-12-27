@@ -1,6 +1,17 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const scherm = $("#scherm");
+// Oudere toestellen kennen niet elk prentje en tonen dan een leeg vakje: laat die woorden daar weg.
+// Een echt prentje trekt zich niets aan van de tekstkleur, een leeg vakje wel.
+function kentPrent(prent) {
+  const c = document.createElement("canvas"); c.width = c.height = 40;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.font = "28px sans-serif"; x.textBaseline = "top";
+  const teken = kleur => { x.clearRect(0, 0, 40, 40); x.fillStyle = kleur; x.fillText(prent, 2, 4); return x.getImageData(0, 0, 40, 40).data.join(); };
+  return teken("#f00") === teken("#00f");
+}
+const onbekend = new Set(GROEPEN.flatMap(g => g.woorden).filter(w => !kentPrent(w.prent)));
+if (onbekend.size < 15) for (const g of GROEPEN) g.woorden = g.woorden.filter(w => !onbekend.has(w)); // meer? dan klopt de test zelf niet
+const LIJKT_OP = { ram: "lam", lam: "ram", lip: "kus", kus: "lip" }; // nooit samen als keuze
 const ALLE = GROEPEN.flatMap(g => g.woorden);
 const KLINKERS = new Set("aeiouy");
 const STICKERS = ["🦄", "🌈", "🦋", "🐬", "🍭", "🎠", "🦖", "🧚", "🚀", "🐼", "🏰", "🎡", "🦜", "🍩", "🐙", "🎨", "🦔", "🪁", "🐳", "🏆"];
@@ -11,7 +22,9 @@ const bewaar = (k, v) => { try { localStorage.setItem("woorden-" + k, v); } catc
 const haal = k => { try { return localStorage.getItem("woorden-" + k); } catch { return null; } };
 let sterren = Number(haal("sterren")) || 0;
 let groep = null;       // null = alles
-let huidige = ALLE[0];
+let niveau = haal("niveau") === "4" ? 4 : 3;   // aantal letters
+const woorden = () => ALLE.filter(w => w.letters.length === niveau);
+let huidige = woorden()[0];
 
 // ---------- geluid: elke nieuwe actie stopt de vorige ----------
 const speler = new Audio();
@@ -20,7 +33,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
 function speelBestand(naam) {
   return new Promise(klaar => {
     speler.onended = speler.onerror = klaar;
-    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=6";
+    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=7";
     speler.play().catch(klaar);
     setTimeout(klaar, 6000);
   });
@@ -90,11 +103,18 @@ function ster() {
   if (Number.isInteger(n) && n <= STICKERS.length) { confetti(STICKERS[n - 1]); melding("Een sticker! " + STICKERS[n - 1]); return "z-sticker"; }
   confetti(); return "z-" + kies(["goed", "super", "knap", "joepie"]);
 }
+function niveauKeuze(opnieuw) {
+  const f = el("div", "filter niveau");
+  for (const [n, t] of [[3, "🐣 3 letters"], [4, "🦁 4 letters"]]) {
+    const b = el("button", "", t, () => { niveau = n; bewaar("niveau", n); opnieuw(); }); b.setAttribute("aria-pressed", niveau === n); f.append(b);
+  }
+  return f;
+}
 function filter() {
   const f = el("div", "filter");
   const knop = (t, g) => { const b = el("button", "", t, () => { groep = g; kaart(); }); b.setAttribute("aria-pressed", groep === g); f.append(b); };
   knop("🌈 Alles", null);
-  for (const g of GROEPEN) knop(g.icoon + " " + g.naam, g);
+  for (const g of GROEPEN) if (g.woorden.some(w => w.letters.length === niveau)) knop(g.icoon + " " + g.naam, g);
   return f;
 }
 function nieuwScherm(klas) { stop(); scherm.replaceChildren(); scherm.className = klas || ""; window.scrollTo(0, 0); }
@@ -104,7 +124,7 @@ function begin() {
   nieuwScherm();
   const m = el("div", "menu");
   for (const [icoon, naam, kleur, doe] of [
-    ["🃏", "Kaarten", "#e8542f", () => { groep = null; huidige = kies(ALLE); ga("kaart"); }],
+    ["🃏", "Kaarten", "#e8542f", () => { groep = null; huidige = kies(woorden()); ga("kaart"); }],
     ["🔍", "Zoek het prentje", "#7c45cf", () => ga("zoek")],
     ["🧩", "Maak het woord", "#1d8a49", () => ga("bouw")],
     ["🗂️", "Alle woordjes", "#2a6cd0", () => ga("alles")],
@@ -121,7 +141,8 @@ function begin() {
 let verstop = false;
 function kaart() {
   nieuwScherm();
-  const rij = groep ? groep.woorden : ALLE;
+  let rij = woorden().filter(w => !groep || w.groep === groep);
+  if (!rij.length) { groep = null; rij = woorden(); }
   if (!rij.includes(huidige)) huidige = rij[0];
   const w = huidige, plek = rij.indexOf(w);
   const k = el("section", "kaart"); k.style.setProperty("--kleur", w.groep.kleur);
@@ -141,7 +162,7 @@ function kaart() {
   const terug = el("button", "rond", "◀", stap(-1)), verder = el("button", "rond", "▶", stap(1));
   terug.setAttribute("aria-label", "Vorige kaart"); verder.setAttribute("aria-label", "Volgende kaart");
   const blader = el("div", "blader"); blader.append(terug, el("span", "", `${plek + 1} / ${rij.length}`), verder);
-  scherm.append(filter(), k, blader);
+  scherm.append(niveauKeuze(kaart), filter(), k, blader);
 }
 
 function alles() {
@@ -150,7 +171,7 @@ function alles() {
     const s = el("section", "groep"); s.style.setProperty("--kleur", g.kleur);
     const r = el("div", "raster");
     for (const w of g.woorden) {
-      const b = el("button", "klein", null, () => { groep = null; huidige = w; ga("kaart"); zeg(w); });
+      const b = el("button", "klein", null, () => { groep = null; huidige = w; niveau = w.letters.length; bewaar("niveau", niveau); ga("kaart"); zeg(w); });
       const p = el("span", "", w.prent); p.setAttribute("aria-hidden", "true");
       b.append(p, el("b", "", w.woord)); r.append(b);
     }
@@ -162,9 +183,10 @@ function letters() {
   nieuwScherm();
   scherm.append(el("p", "uitleg", "Duw op een letter en luister!"));
   const r = el("div", "raster");
+  const kortst = [...ALLE].sort((a, b) => a.letters.length - b.letters.length);
   for (const l of KLANKEN) {
     // voorbeeldwoord: liefst een dat met de letter begint
-    const w = ALLE.find(w => w.letters[0] === l) || ALLE.find(w => w.letters.includes(l));
+    const w = kortst.find(w => w.letters[0] === l) || kortst.find(w => w.letters.includes(l));
     const b = el("button", "klein klank" + (KLINKERS.has(l) ? " klinker" : ""), l, () => speel("k-" + l, ...(w ? ["w-" + w.woord] : [])));
     if (w) b.append(el("small", "", w.prent + " " + w.woord));
     r.append(b);
@@ -173,7 +195,7 @@ function letters() {
 }
 
 let vorig = null;
-const nieuwWoord = () => vorig = kies(ALLE.filter(w => w !== vorig));
+const nieuwWoord = () => vorig = kies(woorden().filter(w => w !== vorig));
 function volgende(w, spel) {
   const naam = ster();
   speel("w-" + w.woord, naam).then(ok => ok && wacht(500).then(() => { if (nu === spel) schermen[spel](true); }));
@@ -182,7 +204,7 @@ function volgende(w, spel) {
 function zoek(stil) {
   nieuwScherm("spel"); groep = null;
   const w = nieuwWoord();
-  const keuzes = schud([w, ...schud(ALLE.filter(x => x !== w)).slice(0, 2)]);
+  const keuzes = schud([w, ...schud(woorden().filter(x => x !== w && LIJKT_OP[w.woord] !== x.woord)).slice(0, 2)]);
   let klaar = false;
   const k = el("section", "kaart"); k.style.setProperty("--kleur", "#9a62e0");
   const rij = letterRij(w), knoppen = el("div", "knoppen");
@@ -199,7 +221,7 @@ function zoek(stil) {
     });
     b.setAttribute("aria-label", x.woord); v.append(b);
   }
-  scherm.append(el("p", "uitleg", "Welk prentje hoort bij het woord?"), k, v);
+  scherm.append(niveauKeuze(() => zoek(true)), el("p", "uitleg", "Welk prentje hoort bij het woord?"), k, v);
   if (stil !== true) speel("z-zoek");
 }
 
@@ -228,7 +250,7 @@ function bouw(stil) {
   }
   const knoppen = el("div", "knoppen"); knoppen.append(el("button", "knop", "🔊 Lees voor", () => { if (plek < n) zeg(w); }));
   k.append(prent, vakken, knoppen);
-  scherm.append(k, bak);
+  scherm.append(niveauKeuze(() => bouw(true)), k, bak);
   if (stil === true) zeg(w); else speel("z-bouw", "w-" + w.woord);
 }
 

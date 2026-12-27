@@ -1,17 +1,28 @@
 // Woorden: [prentje, woord]. Elke letter staat apart en heeft zijn eigen klank.
 // Kies dus enkel woorden die klinken zoals je ze schrijft: wel "kat", niet "maan" (aa), "schaap" (sch) of "bed" (klinkt als "bet").
+// Woorden van 3 en van 4 letters zijn in het spel twee aparte niveaus.
 // Nieuw woord? Draai daarna tools/.venv/bin/python tools/make-nathalie.py en verhoog ?v= in index.html en app.js.
 const GROEPEN = [
   { naam: "Dieren", icoon: "🐶", kleur: "#ff8a5c", woorden: [
-    ["🐱", "kat"], ["🐟", "vis"], ["🐔", "kip"], ["🦊", "vos"], ["🐀", "rat"], ["🦟", "mug"]] },
+    ["🐱", "kat"], ["🐟", "vis"], ["🐔", "kip"], ["🦊", "vos"], ["🐀", "rat"], ["🦟", "mug"],
+    ["🐏", "ram"], ["🐑", "lam"], ["🐦", "mus"], ["🪲", "tor"], ["🦡", "das"],
+    ["🕷️", "spin"], ["🐌", "slak"], ["🐺", "wolf"], ["🐛", "rups"], ["🪱", "worm"], ["🦌", "hert"]] },
   { naam: "Thuis", icoon: "🏠", kleur: "#4a8df0", woorden: [
-    ["🍳", "pan"], ["🥣", "kom"], ["🔪", "mes"], ["🖊️", "pen"], ["🔔", "bel"], ["🧶", "wol"]] },
+    ["🍳", "pan"], ["🥣", "kom"], ["🔪", "mes"], ["🖊️", "pen"], ["🔔", "bel"], ["🧶", "wol"],
+    ["🪮", "kam"], ["🪴", "pot"], ["☕", "mok"], ["💊", "pil"], ["📌", "pin"],
+    ["💡", "lamp"], ["👓", "bril"], ["⏰", "klok"], ["🥛", "melk"]] },
   { naam: "Kleren", icoon: "🧦", kleur: "#f2577d", woorden: [
     ["🧦", "sok"], ["🧥", "jas"], ["🧢", "pet"], ["🎒", "tas"]] },
   { naam: "Buiten", icoon: "🌳", kleur: "#35b56a", woorden: [
-    ["☀️", "zon"], ["🚌", "bus"], ["🛖", "hut"], ["🕳️", "gat"], ["🦴", "bot"]] },
+    ["☀️", "zon"], ["🚌", "bus"], ["🛖", "hut"], ["🕳️", "gat"], ["🦴", "bot"], ["🌲", "den"], ["🔥", "fik"],
+    ["⭐", "ster"], ["⛺", "tent"], ["🍒", "kers"], ["🪺", "nest"], ["⛪", "kerk"]] },
   { naam: "Spelen", icoon: "⚽", kleur: "#9a62e0", woorden: [
-    ["⚽", "bal"], ["🪆", "pop"], ["👨", "man"], ["👨‍🍳", "kok"]] }
+    ["⚽", "bal"], ["🪆", "pop"], ["🥅", "net"], ["💣", "bom"],
+    ["🥁", "trom"], ["⛑️", "helm"], ["🧙‍♀️", "heks"]] },
+  { naam: "Mensen", icoon: "👧", kleur: "#f0a020", woorden: [
+    ["👨", "man"], ["👨‍🍳", "kok"], ["👧", "zus"], ["👄", "lip"], ["💋", "kus"]] },
+  { naam: "Tellen", icoon: "🔢", kleur: "#17a2a2", woorden: [
+    ["0️⃣", "nul"], ["6️⃣", "zes"]] }
 ];
 // Het hele alfabet, elke letter met een eigen geluid (uitspraak: tools/make-nathalie.py).
 const KLANKEN = [..."abcdefghijklmnopqrstuvwxyz"];
