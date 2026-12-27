@@ -33,7 +33,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
 function speelBestand(naam) {
   return new Promise(klaar => {
     speler.onended = speler.onerror = klaar;
-    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=9";
+    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=10";
     speler.play().catch(klaar);
     setTimeout(klaar, 6000);
   });
@@ -75,6 +75,18 @@ function letter(d, klik) {
   b.setAttribute("aria-label", "Klank " + d);
   return b;
 }
+// grote knop met een prentje boven of naast de tekst
+function knop(icoon, tekst, klik, klas) {
+  const b = el("button", "knop" + (klas ? " " + klas : ""), null, klik), i = el("i", "", icoon);
+  i.setAttribute("aria-hidden", "true"); b.append(i, el("span", "", tekst));
+  return b;
+}
+// prentje dat zo groot wordt als er plaats is, met eventueel iets links en rechts
+function prentVak(prent, links, rechts) {
+  const v = el("div", "prentvak"), m = el("div", "midden"); m.append(prent);
+  v.append(...[links, m, rechts].filter(Boolean));
+  return v;
+}
 function letterRij(w) {
   const rij = el("div", "letters");
   for (const d of w.letters) {
@@ -112,9 +124,12 @@ function niveauKeuze(opnieuw) {
 }
 function filter() {
   const f = el("div", "filter");
-  const knop = (t, g) => { const b = el("button", "", t, () => { groep = g; kaart(); }); b.setAttribute("aria-pressed", groep === g); f.append(b); };
-  knop("🌈 Alles", null);
-  for (const g of GROEPEN) if (g.woorden.some(w => w.letters.length === niveau)) knop(g.icoon + " " + g.naam, g);
+  const knop = (icoon, naam, g) => {
+    const b = el("button", "", icoon, () => { groep = g; kaart(); });
+    b.append(el("span", "naam", " " + naam)); b.setAttribute("aria-label", naam); b.setAttribute("aria-pressed", groep === g); f.append(b);
+  };
+  knop("🌈", "Alles", null);
+  for (const g of GROEPEN) if (g.woorden.some(w => w.letters.length === niveau)) knop(g.icoon, g.naam, g);
   return f;
 }
 function nieuwScherm(klas) { stop(); scherm.replaceChildren(); scherm.className = klas || ""; window.scrollTo(0, 0); }
@@ -153,16 +168,16 @@ function kaart() {
   const letters = letterRij(w);
   const knoppen = el("div", "knoppen");
   knoppen.append(
-    el("button", "knop", "🔊 Lees voor", () => zeg(w)),
-    el("button", "knop", "🐢 Klank per klank", () => hak(w, [...letters.children])),
-    el("button", "knop wit", verstop ? "🖼️ Prentje tonen" : "🎁 Prentje verstoppen", () => { verstop = !verstop; kaart(); })
+    knop("🔊", "Lees voor", () => zeg(w)),
+    knop("🐢", "Klank per klank", () => hak(w, [...letters.children])),
+    verstop ? knop("🖼️", "Prentje tonen", () => { verstop = false; kaart(); }, "wit") : knop("🎁", "Prentje verstoppen", () => { verstop = true; kaart(); }, "wit")
   );
-  k.append(prent, letters, knoppen);
   const stap = n => () => { huidige = rij[(plek + n + rij.length) % rij.length]; kaart(); };
   const terug = el("button", "rond", "◀", stap(-1)), verder = el("button", "rond", "▶", stap(1));
   terug.setAttribute("aria-label", "Vorige kaart"); verder.setAttribute("aria-label", "Volgende kaart");
-  const blader = el("div", "blader"); blader.append(terug, el("span", "", `${plek + 1} / ${rij.length}`), verder);
-  scherm.append(niveauKeuze(kaart), filter(), k, blader);
+  k.append(prentVak(prent, terug, verder), letters, knoppen, el("span", "teller", `${plek + 1} / ${rij.length}`));
+  const balk = el("div", "balk"); balk.append(niveauKeuze(kaart), filter());
+  scherm.append(balk, k);
 }
 
 function alles() {
@@ -209,17 +224,17 @@ function zoek(stil) {
   const k = el("section", "kaart"); k.style.setProperty("--kleur", "#9a62e0");
   const rij = letterRij(w), knoppen = el("div", "knoppen");
   knoppen.append(
-    el("button", "knop", "🔤 Enkel letters lezen", () => { if (!klaar) hak(w, [...rij.children], false); }),
-    el("button", "knop", "🔊 Hele woord lezen", () => { if (!klaar) zeg(w); }));
+    knop("🔤", "Enkel letters lezen", () => { if (!klaar) hak(w, [...rij.children], false); }),
+    knop("🔊", "Hele woord lezen", () => { if (!klaar) zeg(w); }));
   k.append(rij, knoppen);
   const v = el("div", "keuzes");
   for (const x of keuzes) {
-    const b = el("button", "keuze", x.prent, () => {
+    const b = el("button", "keuze", null, () => {
       if (klaar) return;
       if (x === w) { klaar = true; b.classList.add("goed", "pop"); volgende(w, "zoek"); }
       else { b.classList.add("fout"); b.disabled = true; speel("z-nogeens"); }
     });
-    b.setAttribute("aria-label", x.woord); v.append(b);
+    b.append(el("span", "", x.prent)); b.setAttribute("aria-label", x.woord); v.append(b);
   }
   scherm.append(niveauKeuze(() => zoek(true)), el("p", "uitleg", "Welk prentje hoort bij het woord?"), k, v);
   if (stil !== true) speel("z-zoek");
@@ -231,7 +246,7 @@ function bouw(stil) {
   let plek = 0;
   const k = el("section", "kaart"); k.style.setProperty("--kleur", "#35b56a");
   const prent = el("button", "prent", w.prent, () => { if (plek < n) zeg(w); }); prent.setAttribute("aria-label", w.woord);
-  const vakken = el("div", "letters"), bak = el("div", "letters");
+  const vakken = el("div", "letters"), bak = el("div", "letters bak");
   for (const d of w.letters) { const v = el("span", "letter vak", "\u00a0"); vakken.append(v); }
   let mix; do mix = schud(w.letters); while (mix.every((d, i) => d === w.letters[i]));
   for (const d of mix) {
@@ -248,8 +263,8 @@ function bouw(stil) {
     });
     bak.append(b);
   }
-  const knoppen = el("div", "knoppen"); knoppen.append(el("button", "knop", "🔊 Lees voor", () => { if (plek < n) zeg(w); }));
-  k.append(prent, vakken, knoppen);
+  const knoppen = el("div", "knoppen"); knoppen.append(knop("🔊", "Lees voor", () => { if (plek < n) zeg(w); }));
+  k.append(prentVak(prent), vakken, knoppen);
   scherm.append(niveauKeuze(() => bouw(true)), k, bak);
   if (stil === true) zeg(w); else speel("z-bouw", "w-" + w.woord);
 }
@@ -306,7 +321,7 @@ function stickers() {
 // ---------- navigatie (terugknop van de browser werkt ook) ----------
 const schermen = { begin, kaart, zoek, bouw, alles, letters, stickers };
 let nu = "begin";
-function toon() { const h = location.hash.slice(1); nu = schermen[h] ? h : "begin"; schermen[nu](); }
+function toon() { const h = location.hash.slice(1); nu = schermen[h] ? h : "begin"; document.body.dataset.scherm = nu; schermen[nu](); }
 function ga(naam) { if (location.hash.slice(1) === naam) return toon(); history.pushState(null, "", "#" + naam); toon(); }
 addEventListener("popstate", toon);
 $("#thuis").addEventListener("click", () => ga("begin"));
