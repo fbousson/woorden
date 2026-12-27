@@ -72,6 +72,10 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 8px 16p
 .sticker { aspect-ratio: 1; display: grid; place-items: center; font-size: 58px; border-radius: 24px; background: #fff3bf; }
 .sticker.leeg { background: #eef1fb; color: #8b97bf; font-size: 34px; }
 
+.terugzetten { margin-bottom: 18px; }
+.terugzetten .uitleg { flex-basis: 100%; margin: 0; }
+.knop.rood { background: #c92f3c; color: #fff; }
+
 #melding { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 92vw; padding: 12px 26px; border-radius: 30px; background: var(--inkt); color: #fff; font-size: 1.4rem; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #melding.toon { opacity: 1; }
 #feest { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }

@@ -20,7 +20,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
 function speelBestand(naam) {
   return new Promise(klaar => {
     speler.onended = speler.onerror = klaar;
-    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=4";
+    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=5";
     speler.play().catch(klaar);
     setTimeout(klaar, 6000);
   });
@@ -236,6 +236,14 @@ function stickers() {
   const b = el("div", "boek");
   STICKERS.forEach((s, i) => b.append(el("div", "sticker" + (i < heb ? "" : " leeg"), i < heb ? s : "?")));
   scherm.append(b);
+  // terugzetten vraagt een tweede tik, zodat het niet per ongeluk gebeurt
+  const onder = el("div", "knoppen terugzetten");
+  const vraag = () => onder.replaceChildren(
+    el("p", "uitleg", "Alle sterren en stickers wissen?"),
+    el("button", "knop rood", "Ja, wissen", () => { sterren = 0; bewaar("sterren", 0); toonSterren(); stickers(); }),
+    el("button", "knop wit", "Nee", stickers));
+  onder.append(el("button", "knop wit", "🔄 Terug naar nul", vraag));
+  if (sterren) b.before(onder);
 }
 
 // ---------- navigatie (terugknop van de browser werkt ook) ----------
