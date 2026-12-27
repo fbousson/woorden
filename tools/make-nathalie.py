@@ -19,10 +19,12 @@ stem = PiperVoice.load(ROOT + "/tools/stemmen/nl_BE-nathalie-medium.onnx")
 # Klinkers en plofklanken eindigen op een punt; lange medeklinkers net niet, anders zegt ze "muh" i.p.v. "mmm".
 KLANKEN = {
     "a": "ˈɑ.", "e": "ˈɛ.", "i": "ˈɪ.", "o": "ˈɔ.", "u": "ˈɵ.", "b": "bˈə.", "d": "dˈə.", "h": "hˈə.", "j": "jˈə.",
-    "k": "kˈə.", "p": "pˈə.", "t": "tˈə.", "w": "ʋˈə.", "f": "ffff", "g": "ɣɣɣɣ", "l": "llll", "m": "mmmm",
+    "k": "ˈɑk.", "p": "pˈə.", "t": "tˈə.", "w": "ʋˈə.", "f": "ffff", "g": "ɣɣɣɣ", "l": "llll", "m": "mmmm",
     "n": "nnnn", "r": "rrrr", "s": "ssss", "v": "vvvv", "z": "zzzz",
-    "c": "kˈə.", "q": "kʋˈə.", "x": "kssss", "y": "ˈiː.",
+    "c": "ˈɑk.", "q": "kʋˈə.", "x": "kssss", "y": "ˈiː.",
 }
+# Droge plofklank zonder "uh" erachter: laat haar "ak" zeggen en houd enkel wat na de stilte vóór de k komt.
+ENKEL_SLOT = {"k", "c"}
 js = "const {GROEPEN,KLANKEN,ZINNEN}=require(process.argv[1]);console.log(JSON.stringify([GROEPEN.flatMap(g=>g.woorden.map(w=>w.woord)),KLANKEN,ZINNEN]))"
 woorden, klanken, zinnen = json.loads(subprocess.check_output(["node", "-e", js, ROOT + "/docs/words.js"]))
 ontbreekt = [k for k in klanken if k not in KLANKEN]
@@ -39,6 +41,13 @@ def klank(p):
     return r[0] if isinstance(r, tuple) else r
 
 
+def slot(a):
+    a = np.asarray(a, dtype=np.float32).ravel()
+    luid = np.flatnonzero(np.abs(a) > 0.012 * np.abs(a).max())
+    i = np.argmax(np.diff(luid))  # langste stilte tussen klinker en plof
+    return a[luid[i + 1] - 60:]
+
+
 def schoon(a):
     """Stilte weg, zachte randen, gelijke piek."""
     a = np.asarray(a, dtype=np.float32) / max(np.abs(a).max(), 1e-6)
@@ -50,7 +59,7 @@ def schoon(a):
 
 
 taken = {"w-" + w: tekst(w + ".", 1.25) for w in woorden}
-taken.update({"k-" + k: klank(KLANKEN[k]) for k in klanken})
+taken.update({"k-" + k: slot(klank(KLANKEN[k])) if k in ENKEL_SLOT else klank(KLANKEN[k]) for k in klanken})
 taken.update({"z-" + k: tekst(z, 1.1) for k, z in zinnen.items()})
 os.makedirs(DOEL, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:

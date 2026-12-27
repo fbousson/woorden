@@ -33,7 +33,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
 function speelBestand(naam) {
   return new Promise(klaar => {
     speler.onended = speler.onerror = klaar;
-    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=7";
+    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=8";
     speler.play().catch(klaar);
     setTimeout(klaar, 6000);
   });
