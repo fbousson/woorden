@@ -13,8 +13,8 @@ const GROEPEN = [
   { naam: "Spelen", icoon: "⚽", kleur: "#9a62e0", woorden: [
     ["⚽", "bal"], ["🪆", "pop"], ["👨", "man"], ["👨‍🍳", "kok"]] }
 ];
-// Alle letters met een eigen geluid (uitspraak: tools/make-nathalie.py).
-const KLANKEN = [..."abdefghijklmnoprstuvwz"];
+// Het hele alfabet, elke letter met een eigen geluid (uitspraak: tools/make-nathalie.py).
+const KLANKEN = [..."abcdefghijklmnopqrstuvwxyz"];
 const ZINNEN = {
   goed: "Goed zo!", super: "Super!", knap: "Heel knap!", joepie: "Joepie!", nogeens: "Probeer nog eens!",
   zoek: "Welk prentje hoort bij het woord?", bouw: "Maak het woord!", sticker: "Hoera! Je krijgt een sticker!"

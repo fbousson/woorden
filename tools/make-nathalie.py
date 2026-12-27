@@ -21,6 +21,7 @@ KLANKEN = {
     "a": "ˈɑ.", "e": "ˈɛ.", "i": "ˈɪ.", "o": "ˈɔ.", "u": "ˈɵ.", "b": "bˈə.", "d": "dˈə.", "h": "hˈə.", "j": "jˈə.",
     "k": "kˈə.", "p": "pˈə.", "t": "tˈə.", "w": "ʋˈə.", "f": "ffff", "g": "ɣɣɣɣ", "l": "llll", "m": "mmmm",
     "n": "nnnn", "r": "rrrr", "s": "ssss", "v": "vvvv", "z": "zzzz",
+    "c": "kˈə.", "q": "kʋˈə.", "x": "kssss", "y": "ˈiː.",
 }
 js = "const {GROEPEN,KLANKEN,ZINNEN}=require(process.argv[1]);console.log(JSON.stringify([GROEPEN.flatMap(g=>g.woorden.map(w=>w.woord)),KLANKEN,ZINNEN]))"
 woorden, klanken, zinnen = json.loads(subprocess.check_output(["node", "-e", js, ROOT + "/docs/words.js"]))

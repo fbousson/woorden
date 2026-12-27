@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const scherm = $("#scherm");
 const ALLE = GROEPEN.flatMap(g => g.woorden);
-const KLINKERS = new Set("aeiou");
+const KLINKERS = new Set("aeiouy");
 const STICKERS = ["🦄", "🌈", "🦋", "🐬", "🍭", "🎠", "🦖", "🧚", "🚀", "🐼", "🏰", "🎡", "🦜", "🍩", "🐙", "🎨", "🦔", "🪁", "🐳", "🏆"];
 const PER_STICKER = 5;
 
@@ -20,7 +20,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
 function speelBestand(naam) {
   return new Promise(klaar => {
     speler.onended = speler.onerror = klaar;
-    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=5";
+    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=6";
     speler.play().catch(klaar);
     setTimeout(klaar, 6000);
   });
@@ -32,8 +32,8 @@ async function speel(...namen) {
   return true;
 }
 const zeg = w => speel("w-" + w.woord);
-// hakken en plakken: k - a - t ... kat
-async function hak(w, tegels) {
+// hakken en plakken: k - a - t ... kat (zonder plakken: enkel de letters)
+async function hak(w, tegels, plakken = true) {
   stop(); const b = beurt;
   for (let i = 0; i < w.letters.length; i++) {
     tegels[i].classList.add("aan");
@@ -41,6 +41,7 @@ async function hak(w, tegels) {
     await wacht(280); if (b !== beurt) return;
     tegels[i].classList.remove("aan");
   }
+  if (!plakken) return;
   tegels.forEach(t => t.classList.add("aan"));
   await speelBestand("w-" + w.woord); if (b !== beurt) return;
   tegels.forEach(t => t.classList.remove("aan"));
@@ -185,7 +186,9 @@ function zoek(stil) {
   let klaar = false;
   const k = el("section", "kaart"); k.style.setProperty("--kleur", "#9a62e0");
   const rij = letterRij(w), knoppen = el("div", "knoppen");
-  knoppen.append(el("button", "knop", "🐢 Klank per klank", () => { if (!klaar) hak(w, [...rij.children]); }));
+  knoppen.append(
+    el("button", "knop", "🔤 Enkel letters lezen", () => { if (!klaar) hak(w, [...rij.children], false); }),
+    el("button", "knop", "🔊 Hele woord lezen", () => { if (!klaar) zeg(w); }));
   k.append(rij, knoppen);
   const v = el("div", "keuzes");
   for (const x of keuzes) {
