@@ -25,8 +25,8 @@ KLANKEN = {
 }
 # Droge plofklank zonder "uh" erachter: laat haar "ak" zeggen en houd enkel wat na de stilte vóór de k komt.
 ENKEL_SLOT = {"k", "c"}
-js = "const {GROEPEN,KLANKEN,ZINNEN}=require(process.argv[1]);console.log(JSON.stringify([GROEPEN.flatMap(g=>g.woorden.map(w=>w.woord)),KLANKEN,ZINNEN]))"
-woorden, klanken, zinnen = json.loads(subprocess.check_output(["node", "-e", js, ROOT + "/docs/words.js"]))
+js = "const {GROEPEN,KLANKEN,CIJFERS,ZINNEN}=require(process.argv[1]);console.log(JSON.stringify([GROEPEN.flatMap(g=>g.woorden.map(w=>w.woord)),KLANKEN,CIJFERS.map(c=>c[0]),ZINNEN]))"
+woorden, klanken, cijfers, zinnen = json.loads(subprocess.check_output(["node", "-e", js, ROOT + "/docs/words.js"]))
 ontbreekt = [k for k in klanken if k not in KLANKEN]
 if ontbreekt:
     sys.exit("Geen uitspraak voor: " + ", ".join(ontbreekt))
@@ -60,6 +60,7 @@ def schoon(a):
 
 taken = {"w-" + w: tekst(w + ".", 1.25) for w in woorden}
 taken.update({"k-" + k: slot(klank(KLANKEN[k])) if k in ENKEL_SLOT else klank(KLANKEN[k]) for k in klanken})
+taken.update({f"c-{n}": tekst(c + ".", 1.25) for n, c in enumerate(cijfers)})
 taken.update({"z-" + k: tekst(z, 1.1) for k, z in zinnen.items()})
 os.makedirs(DOEL, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:

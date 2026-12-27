@@ -26,9 +26,12 @@ const GROEPEN = [
 ];
 // Het hele alfabet, elke letter met een eigen geluid (uitspraak: tools/make-nathalie.py).
 const KLANKEN = [..."abcdefghijklmnopqrstuvwxyz"];
+// Cijfers 0 tot 10: [uitgesproken, prentje om te tellen]. Enkel om te horen: "acht" of "vijf" lezen is nog te moeilijk.
+const CIJFERS = [["nul", ""], ["één", "🐘"], ["twee", "🐱"], ["drie", "🐟"], ["vier", "🚗"], ["vijf", "🍎"],
+  ["zes", "🐞"], ["zeven", "⭐"], ["acht", "🎈"], ["negen", "🍓"], ["tien", "🌸"]];
 const ZINNEN = {
   goed: "Goed zo!", super: "Super!", knap: "Heel knap!", joepie: "Joepie!", nogeens: "Probeer nog eens!",
   zoek: "Welk prentje hoort bij het woord?", bouw: "Maak het woord!", sticker: "Hoera! Je mag een sticker omdraaien!"
 };
 for (const g of GROEPEN) g.woorden = g.woorden.map(([prent, woord]) => ({ prent, woord, letters: [...woord], groep: g }));
-if (typeof module !== "undefined") module.exports = { GROEPEN, KLANKEN, ZINNEN };
+if (typeof module !== "undefined") module.exports = { GROEPEN, KLANKEN, CIJFERS, ZINNEN };

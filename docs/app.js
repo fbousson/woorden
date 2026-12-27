@@ -33,7 +33,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
 function speelBestand(naam) {
   return new Promise(klaar => {
     speler.onended = speler.onerror = klaar;
-    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=10";
+    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=11";
     speler.play().catch(klaar);
     setTimeout(klaar, 6000);
   });
@@ -144,6 +144,7 @@ function begin() {
     ["🧩", "Maak het woord", "#1d8a49", () => ga("bouw")],
     ["🗂️", "Alle woordjes", "#2a6cd0", () => ga("alles")],
     ["🔤", "Letters", "#c92f5c", () => ga("letters")],
+    ["🔢", "Cijfers", "#0f7c7c", () => ga("cijfers")],
     ["🏅", "Stickers", "#a86300", () => ga("stickers")]
   ]) {
     const b = el("button", "", null, doe); b.style.setProperty("--kleur", kleur);
@@ -206,6 +207,20 @@ function letters() {
     if (w) b.append(el("small", "", w.prent + " " + w.woord));
     r.append(b);
   }
+  scherm.append(r);
+}
+
+function cijfers() {
+  nieuwScherm();
+  scherm.append(el("p", "uitleg", "Duw op een cijfer en tel mee!"));
+  const r = el("div", "cijfers");
+  CIJFERS.forEach(([naam, prent], n) => {
+    const b = el("button", "cijfer", null, async () => { const p = speel("c-" + n); b.classList.add("aan"); if (await p) b.classList.remove("aan"); });
+    b.setAttribute("aria-label", naam);
+    const tel = el("span", "tel");   // rijtjes van vijf, zodat het makkelijk telt
+    for (let i = 0; i < n; i += 5) tel.append(el("span", "", prent.repeat(Math.min(5, n - i))));
+    b.append(el("b", "", n), tel); r.append(b);
+  });
   scherm.append(r);
 }
 
@@ -319,7 +334,7 @@ function stickers() {
 }
 
 // ---------- navigatie (terugknop van de browser werkt ook) ----------
-const schermen = { begin, kaart, zoek, bouw, alles, letters, stickers };
+const schermen = { begin, kaart, zoek, bouw, alles, letters, cijfers, stickers };
 let nu = "begin";
 function toon() { const h = location.hash.slice(1); nu = schermen[h] ? h : "begin"; document.body.dataset.scherm = nu; schermen[nu](); }
 function ga(naam) { if (location.hash.slice(1) === naam) return toon(); history.pushState(null, "", "#" + naam); toon(); }

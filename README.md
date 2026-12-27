@@ -1,7 +1,7 @@
 # Mijn eerste woordjes lezen
 
 Leesspel voor kinderen die leren lezen: 62 woordjes van drie en vier letters met prentjes, voorgelezen in het Nederlands.
-Tik op een letter om de klank te horen, zoek het juiste prentje, maak zelf het woord en verdien stickers.
+Tik op een letter om de klank te horen, leer de cijfers van 0 tot 10, zoek het juiste prentje, maak zelf het woord en verdien stickers.
 
 Het spel bestaat uit gewone bestanden in `docs/`. Er is geen server of database nodig. Sterren en stickers
 worden enkel in de browser op het toestel bewaard.
