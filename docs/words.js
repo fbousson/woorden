@@ -28,7 +28,7 @@ const GROEPEN = [
 const KLANKEN = [..."abcdefghijklmnopqrstuvwxyz"];
 const ZINNEN = {
   goed: "Goed zo!", super: "Super!", knap: "Heel knap!", joepie: "Joepie!", nogeens: "Probeer nog eens!",
-  zoek: "Welk prentje hoort bij het woord?", bouw: "Maak het woord!", sticker: "Hoera! Je krijgt een sticker!"
+  zoek: "Welk prentje hoort bij het woord?", bouw: "Maak het woord!", sticker: "Hoera! Je mag een sticker omdraaien!"
 };
 for (const g of GROEPEN) g.woorden = g.woorden.map(([prent, woord]) => ({ prent, woord, letters: [...woord], groep: g }));
 if (typeof module !== "undefined") module.exports = { GROEPEN, KLANKEN, ZINNEN };

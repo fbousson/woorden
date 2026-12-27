@@ -33,7 +33,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
 function speelBestand(naam) {
   return new Promise(klaar => {
     speler.onended = speler.onerror = klaar;
-    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=8";
+    speler.src = "audio/" + encodeURIComponent(naam) + ".m4a?v=9";
     speler.play().catch(klaar);
     setTimeout(klaar, 6000);
   });
@@ -95,12 +95,12 @@ function confetti(extra) {
     f.append(s); setTimeout(() => s.remove(), 2800);
   }
 }
-function toonSterren() { $("#aantal").textContent = sterren; }
+function toonSterren() { $("#aantal").textContent = sterren; $("#sterren").classList.toggle("klaar", teDraaien() > 0); }
 // geeft de geluiden terug die bij de beloning horen
 function ster() {
   sterren++; bewaar("sterren", sterren); toonSterren();
   const n = sterren / PER_STICKER;
-  if (Number.isInteger(n) && n <= STICKERS.length) { confetti(STICKERS[n - 1]); melding("Een sticker! " + STICKERS[n - 1]); return "z-sticker"; }
+  if (Number.isInteger(n) && n <= STICKERS.length) { confetti("🎁"); melding("Tik op de ⭐ en kies een sticker!"); return "z-sticker"; }
   confetti(); return "z-" + kies(["goed", "super", "knap", "joepie"]);
 }
 function niveauKeuze(opnieuw) {
@@ -254,18 +254,50 @@ function bouw(stil) {
   if (stil === true) zeg(w); else speel("z-bouw", "w-" + w.woord);
 }
 
+// Alle stickers liggen omgedraaid in een willekeurige volgorde. Per 5 sterren mag het kind er zelf een kiezen.
+let volgorde, open;   // volgorde: welke sticker op welke plek ligt; open: plekken die al omgedraaid zijn
+function nieuwBoek(gekregen = 0) {
+  // wie al stickers had van voor het omdraaien, houdt die
+  volgorde = [...STICKERS.slice(0, gekregen), ...schud(STICKERS.slice(gekregen))];
+  open = volgorde.slice(0, gekregen).map((_, i) => i);
+  bewaarBoek();
+}
+function bewaarBoek() { bewaar("boek", JSON.stringify({ volgorde, open })); }
+function laadBoek() {
+  try { ({ volgorde, open } = JSON.parse(haal("boek"))); } catch {}
+  if (!Array.isArray(open) || !Array.isArray(volgorde) || volgorde.length !== STICKERS.length) nieuwBoek(verdiend());
+}
+const verdiend = () => Math.min(STICKERS.length, Math.floor(sterren / PER_STICKER));
+const teDraaien = () => Math.max(0, verdiend() - open.length);
+
 function stickers() {
   nieuwScherm();
-  const heb = Math.floor(sterren / PER_STICKER);
-  scherm.append(el("p", "uitleg", heb >= STICKERS.length ? "Je hebt alle stickers! 🏆" : `Nog ${PER_STICKER - sterren % PER_STICKER} ⭐ tot je volgende sticker!`));
-  const b = el("div", "boek");
-  STICKERS.forEach((s, i) => b.append(el("div", "sticker" + (i < heb ? "" : " leeg"), i < heb ? s : "?")));
-  scherm.append(b);
+  const uitleg = el("p", "uitleg"), b = el("div", "boek");
+  const zetUitleg = () => {
+    const n = teDraaien();
+    uitleg.textContent = open.length === STICKERS.length ? "Je hebt alle stickers! 🏆"
+      : n ? `Kies een sticker en draai ze om! (nog ${n})` : `Nog ${PER_STICKER - sterren % PER_STICKER} ⭐ tot je volgende sticker!`;
+    b.classList.toggle("kiezen", n > 0);
+  };
+  volgorde.forEach((s, plek) => {
+    const k = el("button", "sticker", open.includes(plek) ? s : "?", () => {
+      if (open.includes(plek)) { speel("z-" + kies(["super", "knap", "joepie"])); k.classList.remove("pop"); void k.offsetWidth; k.classList.add("pop"); return; }
+      if (!teDraaien()) { k.classList.remove("schud"); void k.offsetWidth; k.classList.add("schud"); melding(`Verdien eerst nog ${PER_STICKER - sterren % PER_STICKER} ⭐`); return; }
+      open.push(plek); bewaarBoek(); toonSterren(); zetUitleg();
+      k.classList.remove("dicht", "schud"); k.classList.add("draai"); k.textContent = s; k.setAttribute("aria-label", "Sticker " + s);
+      confetti(s); speel("z-joepie");
+    });
+    if (!open.includes(plek)) { k.classList.add("dicht"); k.setAttribute("aria-label", "Omgedraaide sticker " + (plek + 1)); }
+    k.style.setProperty("--wacht", -(plek * 7 % 20) / 5 + "s");
+    b.append(k);
+  });
+  zetUitleg();
+  scherm.append(uitleg, b);
   // terugzetten vraagt een tweede tik, zodat het niet per ongeluk gebeurt
   const onder = el("div", "knoppen terugzetten");
   const vraag = () => onder.replaceChildren(
     el("p", "uitleg", "Alle sterren en stickers wissen?"),
-    el("button", "knop rood", "Ja, wissen", () => { sterren = 0; bewaar("sterren", 0); toonSterren(); stickers(); }),
+    el("button", "knop rood", "Ja, wissen", () => { sterren = 0; bewaar("sterren", 0); nieuwBoek(); toonSterren(); stickers(); }),
     el("button", "knop wit", "Nee", stickers));
   onder.append(el("button", "knop wit", "🔄 Terug naar nul", vraag));
   if (sterren) b.before(onder);
@@ -279,4 +311,4 @@ function ga(naam) { if (location.hash.slice(1) === naam) return toon(); history.
 addEventListener("popstate", toon);
 $("#thuis").addEventListener("click", () => ga("begin"));
 $("#sterren").addEventListener("click", () => ga("stickers"));
-toonSterren(); toon();
+laadBoek(); toonSterren(); toon();

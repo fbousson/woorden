@@ -68,9 +68,20 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 8px 16p
 .spel .letters { margin: 10px 0 14px; }
 
 /* stickers */
-.boek { background: #fff; border-radius: 36px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px; }
+.boek { background: #fff; border-radius: 36px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px; }
 .sticker { aspect-ratio: 1; display: grid; place-items: center; font-size: 58px; border-radius: 24px; background: #fff3bf; }
-.sticker.leeg { background: #eef1fb; color: #8b97bf; font-size: 34px; }
+.sticker { padding: 0; line-height: 1; }
+.sticker.dicht { position: relative; overflow: hidden; color: #fff; font-size: 40px; font-weight: bold; text-shadow: 0 2px 4px #0005; background: linear-gradient(135deg, #7c45cf, #e14f9c 55%, #f0a020); animation: gloed 2.4s ease-in-out var(--wacht) infinite; }
+.sticker.dicht::before { content: ""; position: absolute; inset: -20% 0; width: 45%; background: linear-gradient(90deg, #fff0, #fffc, #fff0); transform: translateX(-160%) skewX(-20deg); animation: glans 4s ease-in-out var(--wacht) infinite; }
+.sticker.dicht::after { content: "✨"; position: absolute; top: 6%; right: 8%; font-size: 24px; text-shadow: none; animation: twinkel 1.6s ease-in-out var(--wacht) infinite; }
+.kiezen .sticker.dicht { box-shadow: 0 0 0 4px var(--geel), 0 6px 0 4px #0002; }
+.sticker.schud { animation: schud .4s; }
+.sticker.draai { animation: draai .6s; }
+.sterren.klaar { background: linear-gradient(135deg, #7c45cf, #e14f9c); color: #fff; animation: gloed 1.2s ease-in-out infinite; }
+@keyframes gloed { 50% { filter: brightness(1.2); transform: scale(1.04); } }
+@keyframes glans { 0%, 45% { transform: translateX(-160%) skewX(-20deg); } 85%, 100% { transform: translateX(330%) skewX(-20deg); } }
+@keyframes twinkel { 0%, 100% { opacity: .25; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(25deg); } }
+@keyframes draai { 0% { transform: rotateY(180deg) scale(.8); } 60% { transform: rotateY(0) scale(1.18); } }
 
 .terugzetten { margin-bottom: 18px; }
 .terugzetten .uitleg { flex-basis: 100%; margin: 0; }
@@ -86,7 +97,7 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 8px 16p
 @media (max-height: 520px) and (orientation: landscape) {
   .prent { font-size: 90px; } .letter { font-size: 44px; } header { padding-block: 6px; } .menu { grid-template-columns: repeat(4, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { *, #feest span { animation: none !important; } #feest { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, #feest span { animation: none !important; } #feest { display: none; } }
 @media (max-width: 600px) {
   .filter { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px 4px; scrollbar-width: none; }
   .filter button { flex: none; }
